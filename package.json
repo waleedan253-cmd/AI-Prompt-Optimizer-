@@ -1,0 +1,15 @@
+{
+  "name": "ai-prompt-optimizer",
+  "version": "1.0.0",
+  "description": "AI Prompt Optimizer using Groq API and Vercel Serverless Functions",
+  "scripts": {
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "groq-sdk": "^0.7.0"
+  },
+  "engines": {
+    "node": ">=18.x"
+  },
+  "license": "MIT"
+}

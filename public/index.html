@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Prompt Optimizer — RTCO Formula</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- Background canvas for animated particles -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Noise overlay -->
+    <div class="noise-overlay"></div>
+
+    <div class="app-wrapper">
+
+        <!-- ── HEADER ── -->
+        <header class="site-header">
+            <div class="header-badge">
+                <span class="badge-dot"></span>
+                <span>Powered by Groq · LLaMA 3.3 70B</span>
+            </div>
+            <h1 class="site-title">
+                <span class="title-accent">AI</span> Prompt
+                <br />Optimizer
+            </h1>
+            <p class="site-subtitle">
+                Transform weak prompts into precision-engineered instructions<br />
+                using the <strong>RTCO Golden Formula</strong>
+            </p>
+
+            <!-- RTCO pill badges -->
+            <div class="rtco-pills">
+                <div class="pill" data-letter="R">
+                    <span class="pill-letter">R</span>
+                    <span class="pill-label">Role</span>
+                </div>
+                <div class="pill-divider">→</div>
+                <div class="pill" data-letter="T">
+                    <span class="pill-letter">T</span>
+                    <span class="pill-label">Task</span>
+                </div>
+                <div class="pill-divider">→</div>
+                <div class="pill" data-letter="C">
+                    <span class="pill-letter">C</span>
+                    <span class="pill-label">Context</span>
+                </div>
+                <div class="pill-divider">→</div>
+                <div class="pill" data-letter="O">
+                    <span class="pill-letter">O</span>
+                    <span class="pill-label">Output</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ── MAIN CONTENT ── -->
+        <main class="main-content">
+
+            <!-- Input Card -->
+            <section class="card input-card">
+                <div class="card-label">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                    Your Prompt
+                </div>
+
+                <textarea id="prompt-input" class="prompt-textarea"
+                    placeholder="Write your prompt here...&#10;&#10;Example: Write a blog post about AI"
+                    maxlength="3000" spellcheck="true" aria-label="Enter your prompt"></textarea>
+
+                <div class="input-footer">
+                    <span class="char-count"><span id="char-used">0</span> / 3000</span>
+                    <button id="optimize-btn" class="optimize-btn" aria-label="Optimize prompt">
+                        <span class="btn-text">Optimize Prompt</span>
+                        <span class="btn-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <div id="loading-state" class="loading-state hidden" aria-live="polite">
+                <div class="loading-ring">
+                    <div class="ring-segment"></div>
+                    <div class="ring-segment"></div>
+                    <div class="ring-segment"></div>
+                </div>
+                <div class="loading-text">
+                    <span id="loading-message">Analyzing your prompt...</span>
+                    <div class="loading-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="error-state hidden" role="alert">
+                <div class="error-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                </div>
+                <p id="error-message">Something went wrong. Please try again.</p>
+                <button class="error-dismiss" id="dismiss-error">Dismiss</button>
+            </div>
+
+            <!-- Results Section -->
+            <section id="results-section" class="results-section hidden" aria-live="polite">
+
+                <!-- Optimized Prompt Card -->
+                <div class="card result-card optimized-card">
+                    <div class="card-label success">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        Optimized Prompt
+                    </div>
+                    <div id="optimized-prompt-text" class="optimized-prompt-text"></div>
+                    <button id="copy-btn" class="copy-btn" aria-label="Copy optimized prompt">
+                        <svg id="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                        </svg>
+                        <svg id="check-icon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        <span id="copy-label">Copy Prompt</span>
+                    </button>
+                </div>
+
+                <!-- Two-column: Explanation + Tips -->
+                <div class="dual-cards">
+
+                    <!-- Explanation Card -->
+                    <div class="card explanation-card">
+                        <div class="card-label">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" y1="8" x2="12" y2="12" />
+                                <line x1="12" y1="16" x2="12.01" y2="16" />
+                            </svg>
+                            What Improved
+                        </div>
+                        <div id="explanation-text" class="body-text"></div>
+                    </div>
+
+                    <!-- Tips Card -->
+                    <div class="card tips-card">
+                        <div class="card-label amber">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                            </svg>
+                            Pro Tips
+                        </div>
+                        <div id="tips-text" class="body-text"></div>
+                    </div>
+
+                </div>
+
+                <!-- Meta row -->
+                <div class="meta-row">
+                    <span id="model-badge" class="meta-badge">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+                            <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+                            <line x1="6" y1="6" x2="6.01" y2="6" />
+                            <line x1="6" y1="18" x2="6.01" y2="18" />
+                        </svg>
+                        llama-3.3-70b-versatile
+                    </span>
+                    <span id="tokens-badge" class="meta-badge hidden">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        <span id="token-count">—</span> tokens
+                    </span>
+                    <button id="reset-btn" class="reset-btn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <polyline points="1 4 1 10 7 10" />
+                            <path d="M3.51 15a9 9 0 1 0 .49-3.51" />
+                        </svg>
+                        Try Another
+                    </button>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- ── FOOTER ── -->
+        <footer class="site-footer">
+            <p>Built with Groq API · Free LLM Tier · RTCO Prompt Engineering</p>
+        </footer>
+
+    </div><!-- /app-wrapper -->
+
+    <script src="app.js"></script>
+</body>
+
+</html>
